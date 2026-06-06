@@ -1,0 +1,17 @@
+{
+  "name": "vendorbridge",
+  "version": "1.0.0",
+  "description": "Procurement & Vendor Management ERP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^9.6.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

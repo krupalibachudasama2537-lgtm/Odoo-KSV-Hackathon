@@ -1,0 +1,204 @@
+{
+  "users": [
+    { "email": "admin@vendorbridge.com", "password": "password", "name": "Sarah Jenkins", "role": "Admin" },
+    { "email": "officer@vendorbridge.com", "password": "password", "name": "Rajesh Kumar", "role": "Procurement Officer" },
+    { "email": "apex@vendorbridge.com", "password": "password", "name": "Apex Logistics", "role": "Vendor", "vendorId": "VND001" },
+    { "email": "vertex@vendorbridge.com", "password": "password", "name": "Vertex Office Solutions", "role": "Vendor", "vendorId": "VND002" },
+    { "email": "zenith@vendorbridge.com", "password": "password", "name": "Zenith Tech Systems", "role": "Vendor", "vendorId": "VND003" },
+    { "email": "manager@vendorbridge.com", "password": "password", "name": "Vikram Mehta", "role": "Manager / Approver" }
+  ],
+  "vendors": [
+    {
+      "id": "VND001",
+      "name": "Apex Logistics",
+      "category": "Logistics & Supply Chain",
+      "gstNumber": "27AAAAA1111A1Z1",
+      "contact": "+91 98765 43210",
+      "email": "apex@vendorbridge.com",
+      "status": "Verified",
+      "rating": 4.8,
+      "reliability": "98%",
+      "onboardedAt": "2026-01-15T09:00:00Z"
+    },
+    {
+      "id": "VND002",
+      "name": "Vertex Office Solutions",
+      "category": "Office Infrastructure",
+      "gstNumber": "27BBBBB2222B2Z2",
+      "contact": "+91 99887 76655",
+      "email": "vertex@vendorbridge.com",
+      "status": "Verified",
+      "rating": 4.2,
+      "reliability": "92%",
+      "onboardedAt": "2026-02-10T11:30:00Z"
+    },
+    {
+      "id": "VND003",
+      "name": "Zenith Tech Systems",
+      "category": "IT & Software Services",
+      "gstNumber": "27CCCCC3333C3Z3",
+      "contact": "+91 91234 56789",
+      "email": "zenith@vendorbridge.com",
+      "status": "Pending Verification",
+      "rating": 3.9,
+      "reliability": "85%",
+      "onboardedAt": "2026-05-20T14:45:00Z"
+    }
+  ],
+  "rfqs": [
+    {
+      "id": "RFQ-2026-001",
+      "title": "Corporate Office Hardware Upgrade",
+      "description": "Procurement of 50 enterprise laptops and 10 docking stations for the technology team.",
+      "deadline": "2026-06-30",
+      "targetQty": 60,
+      "items": [
+        { "name": "Enterprise Laptops (i7, 16GB, 512GB)", "qty": 50, "notes": "Minimum 3 years onsite warranty required." },
+        { "name": "Universal Docking Stations", "qty": 10, "notes": "Dual-monitor display support." }
+      ],
+      "assignedVendors": ["VND002", "VND003"],
+      "createdBy": "officer@vendorbridge.com",
+      "createdAt": "2026-06-01T10:15:00Z",
+      "status": "Published",
+      "remarks": ""
+    },
+    {
+      "id": "RFQ-2026-002",
+      "title": "Warehousing & Supply Chain Services 2026",
+      "description": "Annual contract for cargo logistics and express shipping services.",
+      "deadline": "2026-06-15",
+      "targetQty": 1000,
+      "items": [
+        { "name": "Express Freight Delivery (Per Ton-km)", "qty": 1000, "notes": "Next-day delivery guarantee needed for zone 1." }
+      ],
+      "assignedVendors": ["VND001"],
+      "createdBy": "officer@vendorbridge.com",
+      "createdAt": "2026-06-02T12:00:00Z",
+      "status": "Pending Approval",
+      "remarks": "",
+      "selectedQuotation": "QTE-002"
+    },
+    {
+      "id": "RFQ-2026-003",
+      "title": "Boardroom Video Conferencing Setup",
+      "description": "Deployment of premium smart displays and spatial audio bars for main boardroom.",
+      "deadline": "2026-07-10",
+      "targetQty": 2,
+      "items": [
+        { "name": "Smart Display 86\" 4K", "qty": 1, "notes": "Anti-glare glass, interactive touch panel." },
+        { "name": "Spatial Audio Bar with AI Tracking Camera", "qty": 1, "notes": "Integrated mic array." }
+      ],
+      "assignedVendors": ["VND002", "VND003"],
+      "createdBy": "officer@vendorbridge.com",
+      "createdAt": "2026-06-05T15:30:00Z",
+      "status": "Draft",
+      "remarks": ""
+    },
+    {
+      "id": "RFQ-2026-004",
+      "title": "Executive Ergonomic Office Seating",
+      "description": "High-back ergonomic lumbar support mesh chairs.",
+      "deadline": "2026-05-25",
+      "targetQty": 30,
+      "items": [
+        { "name": "Ergonomic Mesh Chairs", "qty": 30, "notes": "Adjustable headrest and armrest." }
+      ],
+      "assignedVendors": ["VND002"],
+      "createdBy": "officer@vendorbridge.com",
+      "createdAt": "2026-05-10T08:00:00Z",
+      "status": "Completed",
+      "remarks": "Approved by Manager. Excellent price and delivery terms.",
+      "selectedQuotation": "QTE-001",
+      "purchaseOrderId": "PO-2026-001"
+    }
+  ],
+  "quotations": [
+    {
+      "id": "QTE-001",
+      "rfqId": "RFQ-2026-004",
+      "vendorId": "VND002",
+      "vendorName": "Vertex Office Solutions",
+      "items": [
+        { "name": "Ergonomic Mesh Chairs", "unitPrice": 12500 }
+      ],
+      "deliveryDays": 7,
+      "terms": "1 year comprehensive warranty, replacement within 48 hours for defects.",
+      "submittedAt": "2026-05-18T10:30:00Z"
+    },
+    {
+      "id": "QTE-002",
+      "rfqId": "RFQ-2026-002",
+      "vendorId": "VND001",
+      "vendorName": "Apex Logistics",
+      "items": [
+        { "name": "Express Freight Delivery (Per Ton-km)", "unitPrice": 185 }
+      ],
+      "deliveryDays": 1,
+      "terms": "Fuel surcharge applicable if diesel goes above ₹100/L.",
+      "submittedAt": "2026-06-03T14:20:00Z"
+    },
+    {
+      "id": "QTE-003",
+      "rfqId": "RFQ-2026-001",
+      "vendorId": "VND002",
+      "vendorName": "Vertex Office Solutions",
+      "items": [
+        { "name": "Enterprise Laptops (i7, 16GB, 512GB)", "unitPrice": 75000 },
+        { "name": "Universal Docking Stations", "unitPrice": 12000 }
+      ],
+      "deliveryDays": 14,
+      "terms": "Includes installation and warranty registration.",
+      "submittedAt": "2026-06-04T09:15:00Z"
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "id": "PO-2026-001",
+      "rfqId": "RFQ-2026-004",
+      "quotationId": "QTE-001",
+      "vendorId": "VND002",
+      "vendorName": "Vertex Office Solutions",
+      "vendorGst": "27BBBBB2222B2Z2",
+      "items": [
+        { "name": "Ergonomic Mesh Chairs", "qty": 30, "unitPrice": 12500, "totalPrice": 375000 }
+      ],
+      "subtotal": 375000,
+      "taxRate": 0.18,
+      "taxAmount": 67500,
+      "grandTotal": 442500,
+      "status": "Issued",
+      "createdAt": "2026-05-26T11:00:00Z",
+      "emailSent": true
+    }
+  ],
+  "logs": [
+    {
+      "id": "LOG001",
+      "user": "officer@vendorbridge.com",
+      "action": "RFQ Published",
+      "details": "RFQ-2026-001 'Corporate Office Hardware Upgrade' was published.",
+      "timestamp": "2026-06-01T10:15:00Z"
+    },
+    {
+      "id": "LOG002",
+      "user": "apex@vendorbridge.com",
+      "action": "Quotation Submitted",
+      "details": "Quotation for RFQ-2026-002 was submitted by Apex Logistics.",
+      "timestamp": "2026-06-03T14:20:00Z"
+    },
+    {
+      "id": "LOG003",
+      "user": "officer@vendorbridge.com",
+      "action": "Quotation Selected",
+      "details": "Apex Logistics (QTE-002) selected and forwarded to Manager for approval.",
+      "timestamp": "2026-06-04T16:00:00Z"
+    },
+    {
+      "id": "LOG004",
+      "user": "manager@vendorbridge.com",
+      "action": "RFQ Approved",
+      "details": "RFQ-2026-004 approved. PO-2026-001 auto-generated and emailed.",
+      "timestamp": "2026-05-26T11:00:00Z"
+    }
+  ]
+}

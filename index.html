@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VendorBridge | Procurement & Vendor Management ERP</title>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="interactive-bg-canvas"></canvas>
+
+  <!-- Top App Header Bar -->
+  <header class="app-header">
+    <div class="header-brand-area">
+      <!-- Custom logo matching screenshot -->
+      <svg class="brand-logo" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="28" height="28" rx="6" stroke="url(#logo-grad)" stroke-width="2.5" fill="rgba(255, 255, 255, 0.05)"/>
+        <path d="M9 16H23M9 16C9 13.5 11 11.5 13.5 11.5C15 11.5 16 12.5 16 14M9 16C9 18.5 11 20.5 13.5 20.5C15 20.5 16 19.5 16 18M23 16C23 13.5 21 11.5 18.5 11.5C17 11.5 16 12.5 16 14M23 16C23 18.5 21 20.5 18.5 20.5C17 20.5 16 19.5 16 18" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00d8f6"/>
+            <stop offset="1" stop-color="#d946ef"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-text">VENDOR<span class="pink-accent">BRIDGE</span></span>
+    </div>
+    
+    <div class="header-controls">
+      <!-- Light / Dark Toggle Switch -->
+      <div class="theme-toggle-container">
+        <span class="theme-label text-muted">LIGHT</span>
+        <label class="switch-container theme-switch">
+          <input type="checkbox" id="theme-mode-toggle" checked onchange="toggleThemeMode()">
+          <span class="slider-switch theme-slider"></span>
+        </label>
+        <span class="theme-label text-muted">DARK</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div id="app-container" class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <!-- Sidebar Branding Header -->
+      <div class="sidebar-header">
+        <span class="sidebar-brand-text">VendorBridge</span>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a href="#" onclick="showSection('dashboard')" id="nav-dashboard" class="nav-item active">
+              <span>- Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('vendors')" id="nav-vendors" class="nav-item">
+              <span>- Vendors</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('rfqs')" id="nav-rfqs" class="nav-item">
+              <span>- RFQ's</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('quotations')" id="nav-quotations" class="nav-item">
+              <span>- Quotations</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('approvals')" id="nav-approvals" class="nav-item">
+              <span>- Approvals</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('purchase-orders')" id="nav-purchase-orders" class="nav-item">
+              <span>- Purchase orders</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('invoices')" id="nav-invoices" class="nav-item">
+              <span>- Invoices</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('reports')" id="nav-reports" class="nav-item">
+              <span>- Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showSection('activity')" id="nav-activity" class="nav-item">
+              <span>- Activity</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-role-display-box">
+          <span class="role-display-heading" id="sidebar-role-badge">PROCUREMENT OFFICER</span>
+        </div>
+        <button class="logout-btn pill-logout" onclick="logout()">
+          <svg class="btn-icon red-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7" /></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main id="main-content" class="main-content">
+      
+      <!-- Top Workspace Bar (Customized Title Row) -->
+      <header class="workspace-header">
+        <div class="header-title-area">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle" class="text-muted">Welcome back, Procurement Officer - Today's Overview</p>
+        </div>
+        <div class="header-actions">
+          <span class="live-clock" id="live-clock">June 6, 2026</span>
+          <div class="connection-status">
+            <span class="status-dot green"></span>
+            <span>Simulated DB Live</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Alert Notification Toast (Floating) -->
+      <div id="toast-notification" class="toast hidden">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message" id="toast-message">Action processed successfully.</span>
+      </div>
+
+      <!-- VIEW 1: DASHBOARD SUMMARY -->
+      <section id="section-dashboard" class="dashboard-section active">
+        <!-- Analytics Cards (Matching the glowing-top design) -->
+        <div class="kpi-grid">
+          
+          <div class="kpi-card active-rfq">
+            <h2 class="kpi-value" id="kpi-active-rfqs">0</h2>
+            <span class="kpi-label">Active RFQ's</span>
+          </div>
+
+          <div class="kpi-card pending-approval">
+            <h2 class="kpi-value" id="kpi-pending-approvals">0</h2>
+            <span class="kpi-label">Pending Approvals</span>
+          </div>
+
+          <div class="kpi-card po-month">
+            <h2 class="kpi-value" id="kpi-total-spend">₹0.0L</h2>
+            <span class="kpi-label">PO's this month</span>
+          </div>
+
+          <div class="kpi-card overdue">
+            <h2 class="kpi-value" id="kpi-overdue-invoices">3</h2>
+            <span class="kpi-label">overdue invoices</span>
+          </div>
+
+        </div>
+        <div class="dashboard-details-grid">
+          <!-- Recent Purchase Orders Table -->
+          <div class="card recent-pos-card">
+            <div class="card-header">
+              <h3>Recent Purchase Orders</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="data-grid summary-grid">
+                  <thead>
+                    <tr>
+                      <th>PO#</th>
+                      <th>Vendor</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-pos-tbody">
+                    <!-- Loaded dynamically -->
+                    <tr><td colspan="4" class="text-center text-muted">No recent purchase orders.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spending Trends Widget -->
+          <div class="card spending-trends-card">
+            <div class="card-header">
+              <h3>Spending Trends last 6 months</h3>
+            </div>
+            <div class="card-body trend-body">
+              <div class="trend-chart-container">
+                <!-- Gorgeous responsive SVG chart matching wireframe color scheme -->
+                <svg viewBox="0 0 200 120" class="trend-svg">
+                  <!-- Grid Lines -->
+                  <line x1="20" y1="20" x2="180" y2="20" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                  <line x1="20" y1="50" x2="180" y2="50" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                  <line x1="20" y1="80" x2="180" y2="80" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                  <line x1="20" y1="100" x2="180" y2="100" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+                  
+                  <!-- Area/Line Graph -->
+                  <path d="M 20 100 L 40 85 L 60 90 L 80 75 L 100 60 L 120 70 L 140 45 L 160 55 L 180 30 L 180 100 Z" fill="url(#trend-grad)" opacity="0.15" />
+                  <path d="M 20 100 L 40 85 L 60 90 L 80 75 L 100 60 L 120 70 L 140 45 L 160 55 L 180 30" fill="none" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" />
+                  
+                  <!-- Dots -->
+                  <circle cx="40" cy="85" r="3.5" fill="#00d8f6" stroke="#0b0f19" stroke-width="1" />
+                  <circle cx="80" cy="75" r="3.5" fill="#f97316" stroke="#0b0f19" stroke-width="1" />
+                  <circle cx="120" cy="70" r="3.5" fill="#d946ef" stroke="#0b0f19" stroke-width="1" />
+                  <circle cx="140" cy="45" r="3.5" fill="#00d8f6" stroke="#0b0f19" stroke-width="1" />
+                  <circle cx="180" cy="30" r="3.5" fill="#d946ef" stroke="#0b0f19" stroke-width="1" />
+                  
+                  <defs>
+                    <linearGradient id="trend-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#d946ef" />
+                      <stop offset="100%" stop-color="#00d8f6" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="trend-legend">
+                <div class="legend-item"><span class="dot-indicator cyan"></span><span>Spend (INR)</span></div>
+                <div class="legend-item"><span class="dot-indicator orange"></span><span>Timeline</span></div>
+                <div class="legend-item"><span class="dot-indicator pink"></span><span>Tax</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Pill Buttons at bottom -->
+        <div class="dashboard-quick-actions">
+          <button class="btn btn-secondary action-pill role-restricted officer-only" onclick="openModal('create-rfq-modal')">+ new RFQ</button>
+          <button class="btn btn-secondary action-pill role-restricted admin-only officer-only" onclick="openModal('onboard-vendor-modal')">Add Vendor</button>
+          <button class="btn btn-secondary action-pill" onclick="showSection('invoices')">view Invoices</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VENDOR REGISTRY (Admin only for verification; viewable by Admin/Officer) -->
+      <section id="section-vendors" class="dashboard-section">
+        <div class="section-actions-row">
+          <h2>Vendor Directory</h2>
+          <button class="btn btn-primary role-restricted admin-only officer-only" onclick="openModal('onboard-vendor-modal')" id="btn-open-onboard">
+            + Onboard New Vendor
+          </button>
+        </div>
+
+        <!-- Vendor Registry Table -->
+        <div class="card grid-card">
+          <div class="table-responsive">
+            <table class="data-grid">
+              <thead>
+                <tr>
+                  <th>Vendor ID</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>GST Details</th>
+                  <th>Contact Details</th>
+                  <th>Email</th>
+                  <th>Rating</th>
+                  <th>Reliability</th>
+                  <th>Status</th>
+                  <th class="admin-only-cell">Action</th>
+                </tr>
+              </thead>
+              <tbody id="vendor-table-body">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vendor Onboarding Modal -->
+        <div id="onboard-vendor-modal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Onboard Strategic Vendor</h3>
+              <button class="close-btn" onclick="closeModal('onboard-vendor-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+              <form id="onboard-vendor-form" onsubmit="handleOnboardVendor(event)">
+                <div class="form-group">
+                  <label for="vendor-name-input">Vendor Legal Name <span class="text-danger">*</span></label>
+                  <input type="text" id="vendor-name-input" placeholder="e.g., Apex Logistics Ltd." required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vendor-category-input">Industry Category <span class="text-danger">*</span></label>
+                    <select id="vendor-category-input" required>
+                      <option value="">Select Category</option>
+                      <option value="IT & Software Services">IT & Software Services</option>
+                      <option value="Office Infrastructure">Office Infrastructure</option>
+                      <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
+                      <option value="Consulting Services">Consulting Services</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="vendor-email-input">Official Email <span class="text-danger">*</span></label>
+                    <input type="email" id="vendor-email-input" placeholder="vendor@domain.com" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vendor-gst-input">GST Registration Number (GSTIN) <span class="text-danger">*</span></label>
+                    <input type="text" id="vendor-gst-input" placeholder="e.g. 27AAAAA1111A1Z1 (15 Chars)" required maxlength="15">
+                    <small class="form-help">Must follow valid Indian GSTIN regex structure.</small>
+                  </div>
+                  <div class="form-group">
+                    <label for="vendor-contact-input">Contact Phone <span class="text-danger">*</span></label>
+                    <input type="text" id="vendor-contact-input" placeholder="+91 99999 99999" required>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" onclick="closeModal('onboard-vendor-modal')">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Publish Onboarding</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RFQ ENGINE (Officer only) -->
+      <section id="section-rfqs" class="dashboard-section">
+        <div class="section-actions-row">
+          <h2>Request For Quotations (RFQ) List</h2>
+          <button class="btn btn-primary role-restricted officer-only" onclick="openModal('create-rfq-modal')">+ Create RFQ</button>
+        </div>
+
+        <div class="card grid-card">
+          <div class="table-responsive">
+            <table class="data-grid">
+              <thead>
+                <tr>
+                  <th>RFQ ID</th>
+                  <th>Title & Description</th>
+                  <th>Deadline</th>
+                  <th>Target Qty</th>
+                  <th>Assigned Vendors</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="rfq-table-body">
+                <!-- Dynamically Loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Create RFQ Modal -->
+        <div id="create-rfq-modal" class="modal">
+          <div class="modal-content modal-large">
+            <div class="modal-header">
+              <h3>Generate Procurement Request For Quotation</h3>
+              <button class="close-btn" onclick="closeModal('create-rfq-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+              <form id="create-rfq-form" onsubmit="handleCreateRFQ(event)">
+                <div class="form-group">
+                  <label for="rfq-title-input">RFQ Title <span class="text-danger">*</span></label>
+                  <input type="text" id="rfq-title-input" placeholder="e.g., Procurement of High-End Development Laptops" required>
+                </div>
+                <div class="form-group">
+                  <label for="rfq-desc-input">Detailed Scope & Requirements</label>
+                  <textarea id="rfq-desc-input" rows="3" placeholder="Provide full specifications, SLA criteria, etc..."></textarea>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="rfq-deadline-input">Submission Deadline <span class="text-danger">*</span></label>
+                    <input type="date" id="rfq-deadline-input" required>
+                    <small class="form-help">Bids will close at 11:59 PM on this date.</small>
+                  </div>
+                  <div class="form-group">
+                    <label>Select Eligible Vendors <span class="text-danger">*</span></label>
+                    <div class="multiselect-container" id="rfq-vendor-multiselect">
+                      <!-- Rendered dynamically -->
+                    </div>
+                  </div>
+                </div>
+
+                <div class="line-items-wrapper">
+                  <div class="line-items-header">
+                    <h4>Required Line Items & Services</h4>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addRfqItemRow()">+ Add Item</button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="line-items-table">
+                      <thead>
+                        <tr>
+                          <th>Item Name & Specifications <span class="text-danger">*</span></th>
+                          <th style="width: 120px;">Qty Required <span class="text-danger">*</span></th>
+                          <th>Specific Delivery Notes / Criteria</th>
+                          <th style="width: 60px;">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="rfq-items-tbody">
+                        <tr>
+                          <td><input type="text" class="rfq-item-name" placeholder="e.g. Dell Latitude 7440 Intel Core i7" required></td>
+                          <td><input type="number" class="rfq-item-qty" value="1" min="1" required></td>
+                          <td><input type="text" class="rfq-item-notes" placeholder="e.g. Delivery at HQ Bangalore"></td>
+                          <td><button type="button" class="delete-row-btn" onclick="this.closest('tr').remove()">&times;</button></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" onclick="closeModal('create-rfq-modal')">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Create Draft RFQ</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VENDOR QUOTATION PORTAL (Quotations) -->
+      <section id="section-quotations" class="dashboard-section">
+        <h2>Strategic Quotation Desk</h2>
+        <p class="text-muted">Review published RFQs you are assigned to and submit your competitive quotes.</p>
+
+        <div class="portal-grid">
+          <!-- RFQ Select List -->
+          <div class="card selector-card">
+            <div class="card-header">
+              <h3>Assigned RFQs</h3>
+            </div>
+            <div class="card-body">
+              <ul class="assigned-rfqs-list" id="portal-rfq-list">
+                <!-- Dynamically Loaded -->
+                <li class="empty-list">No RFQs currently assigned for bidding.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Quotation Submission Form -->
+          <div class="card form-card shadow-accent" id="portal-quote-form-container">
+            <div class="card-header">
+              <h3 id="portal-quote-title">Submit Bid</h3>
+              <span class="badge badge-emerald" id="portal-quote-deadline">Deadline: N/A</span>
+            </div>
+            <div class="card-body">
+              <div id="portal-form-empty" class="form-empty-state">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2" /></svg>
+                <p>Select an RFQ from the left panel to fill in pricing matrix.</p>
+              </div>
+
+              <form id="submit-quotation-form" class="hidden" onsubmit="handleSubmitQuotation(event)">
+                <input type="hidden" id="quote-rfq-id">
+                
+                <div class="rfq-brief-info">
+                  <p><strong>Description:</strong> <span id="quote-rfq-desc">...</span></p>
+                </div>
+
+                <div class="line-items-quote-wrapper">
+                  <h4>Pricing Matrix</h4>
+                  <table class="line-items-table">
+                    <thead>
+                      <tr>
+                        <th>Required Item</th>
+                        <th style="width: 100px; text-align: center;">Qty</th>
+                        <th>Per-Unit Price (₹) <span class="text-danger">*</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="quote-items-tbody">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="quote-delivery-input">Estimated Delivery (Days) <span class="text-danger">*</span></label>
+                    <input type="number" id="quote-delivery-input" min="1" placeholder="e.g. 7" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="quote-terms-input">Commercial Terms & Warranty Conditions</label>
+                  <textarea id="quote-terms-input" rows="2" placeholder="e.g., 3 years comprehensive warranty. Price includes shipping and installation."></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-block">Publish Official Quote</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SMART COMPARISON MATRIX (Reports) -->
+      <section id="section-reports" class="dashboard-section">
+        <h2>Smart Proposal Selection Matrix</h2>
+        <p class="text-muted">Compare vendor submissions side-by-side. The matrix highlights the lowest financial bid.</p>
+
+        <div class="comparison-picker">
+          <label for="compare-rfq-selector">Choose RFQ to Compare:</label>
+          <select id="compare-rfq-selector" onchange="loadComparisonMatrix()">
+            <option value="">Select RFQ...</option>
+            <!-- Rendered dynamically -->
+          </select>
+        </div>
+
+        <div id="comparison-empty" class="comparison-empty-state card">
+          <div class="card-body">
+            <p>Select an RFQ above with status "Quotations Received" or later to perform bid analysis.</p>
+          </div>
+        </div>
+
+        <div id="comparison-matrix-container" class="hidden">
+          <div class="comparison-meta-row">
+            <div class="rfq-info-summary">
+              <h3 id="compare-title">Corporate Office Hardware Upgrade</h3>
+              <p id="compare-desc">Scope and description details...</p>
+            </div>
+          </div>
+
+          <!-- Column matrix comparison grid -->
+          <div class="matrix-scroll-wrapper" id="compare-columns-container">
+            <!-- Dynamic comparison columns render here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: APPROVALS DESK (Manager only) -->
+      <section id="section-approvals" class="dashboard-section">
+        <h2>Executive Approvals Desk</h2>
+        <p class="text-muted">Review proposals, check history logs, and approve or reject purchase requests.</p>
+
+        <div class="approvals-grid">
+          <!-- Pending Approvals list -->
+          <div class="card selector-card">
+            <div class="card-header">
+              <h3>Pending Sign-offs</h3>
+            </div>
+            <div class="card-body">
+              <ul class="approvals-pending-list" id="approvals-rfq-list">
+                <!-- Loaded dynamically -->
+                <li class="empty-list">No pending approvals at this time.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Approver Audit Pane -->
+          <div class="card audit-card shadow-accent" id="approval-audit-container">
+            <div id="approval-empty" class="form-empty-state">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <p>Select a pending request from the left panel to review procurement details.</p>
+            </div>
+
+            <div id="approval-details" class="hidden">
+              <div class="audit-header">
+                <h3 id="approve-rfq-title">Corporate Office Hardware Upgrade</h3>
+                <span class="rfq-id-badge" id="approve-rfq-id">RFQ-2026-001</span>
+              </div>
+
+              <!-- Proposal Details -->
+              <div class="proposed-deal-card">
+                <h4>Proposed Vendor Bid</h4>
+                <div class="deal-metrics">
+                  <div class="deal-metric">
+                    <span class="metric-label">Selected Bidder</span>
+                    <span class="metric-val" id="approve-vendor-name">Apex Logistics</span>
+                  </div>
+                  <div class="deal-metric">
+                    <span class="metric-label">Bidder Rating</span>
+                    <span class="metric-val text-amber" id="approve-vendor-rating">★ 4.8 / 5.0</span>
+                  </div>
+                  <div class="deal-metric">
+                    <span class="metric-label">Proposed Cost (Excl. Tax)</span>
+                    <span class="metric-val text-emerald" id="approve-total-cost">₹0</span>
+                  </div>
+                  <div class="deal-metric">
+                    <span class="metric-label">Delivery Timeline</span>
+                    <span class="metric-val" id="approve-delivery">14 Days</span>
+                  </div>
+                </div>
+                <div class="deal-terms">
+                  <strong>Vendor Terms:</strong> <span id="approve-terms">...</span>
+                </div>
+              </div>
+
+              <!-- Proposed items table -->
+              <div class="audit-table-wrapper">
+                <h4>Line Item Specifications</h4>
+                <table class="line-items-table">
+                  <thead>
+                    <tr>
+                      <th>Item Name</th>
+                      <th>Quantity</th>
+                      <th>Bid Price (₹)</th>
+                      <th>Row Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="approve-items-tbody">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Sign-off Action Inputs -->
+              <div class="manager-action-form">
+                <div class="form-group">
+                  <label for="manager-remarks-input">Mandatory Approval / Rejection Remarks <span class="text-danger">*</span></label>
+                  <textarea id="manager-remarks-input" rows="3" placeholder="Input remarks regarding pricing, delivery terms, or justification..." required></textarea>
+                </div>
+                <div class="action-buttons-row">
+                  <button type="button" class="btn btn-danger" onclick="handleManagerAction(false)">
+                    ✕ Reject Request
+                  </button>
+                  <button type="button" class="btn btn-success" onclick="handleManagerAction(true)">
+                    ✓ Approve Proposal
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- VIEW 7: PURCHASE ORDERS -->
+      <section id="section-purchase-orders" class="dashboard-section">
+        <h2>Purchase Orders Desk</h2>
+        <p class="text-muted">Review issued commercial purchase orders finalized from approved contracts.</p>
+
+        <div class="fulfillment-grid">
+          <!-- PO list -->
+          <div class="card selector-card no-print">
+            <div class="card-header">
+              <h3>PO Registry</h3>
+            </div>
+            <div class="card-body">
+              <ul class="po-issued-list" id="po-registry-list-po-only">
+                <!-- Loaded dynamically -->
+                <li class="empty-list">No purchase orders available in the database.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PO Document View -->
+          <div class="card doc-viewer-card shadow-accent" id="po-only-document-container">
+            <div id="po-only-empty" class="form-empty-state no-print">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              <p>Select a Purchase Order from the left panel to render document contract.</p>
+            </div>
+
+            <!-- Printable PO Sheet -->
+            <div id="po-only-document-layout" class="hidden">
+              <div class="document-control-row no-print">
+                <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                  🖨 Print PO Document
+                </button>
+              </div>
+              
+              <!-- Printable Sheet -->
+              <div class="billing-sheet">
+                <div class="invoice-header">
+                  <div class="invoice-logo-area">
+                    <span class="invoice-brand">VendorBridge ERP</span>
+                    <span class="invoice-tagline">Finalized Purchase Order Contract</span>
+                  </div>
+                  <div class="invoice-number-area">
+                    <h2 id="po-only-id-heading">#PO-2026-001</h2>
+                    <p>Issued: <span id="po-only-date">2026-06-06</span></p>
+                    <p>Status: <span class="badge badge-emerald">Issued</span></p>
+                  </div>
+                </div>
+                
+                <hr class="invoice-divider">
+                
+                <div class="invoice-billing-details">
+                  <div class="bill-from">
+                    <h5>PO ISSUED BY</h5>
+                    <p><strong>VendorBridge Logistics Org Corp</strong></p>
+                    <p>Corp Office Tech Park, Sector 4</p>
+                    <p>Bangalore, Karnataka, 560001</p>
+                  </div>
+                  <div class="bill-to">
+                    <h5>PO DELIVER FROM (Vendor)</h5>
+                    <p><strong id="po-only-vendor-name">Apex Logistics</strong></p>
+                    <p>GSTIN: <span id="po-only-vendor-gst">27AAAAA1111A1Z1</span></p>
+                  </div>
+                </div>
+
+                <div class="invoice-table-wrapper">
+                  <table class="invoice-table">
+                    <thead>
+                      <tr>
+                        <th>Item Description</th>
+                        <th style="width: 100px; text-align: right;">Unit Price (₹)</th>
+                        <th style="width: 60px; text-align: center;">Qty</th>
+                        <th style="width: 120px; text-align: right;">Total (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="po-only-items-tbody">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="invoice-totals">
+                  <div class="totals-col-spacer"></div>
+                  <div class="totals-col-values">
+                    <div class="total-row grand-total">
+                      <span>Total Amount:</span>
+                      <strong id="po-only-grandtotal">₹0</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="invoice-footer">
+                  <p>Authorized Purchase Order contract. Auto-generated upon manager approval.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: INVOICES -->
+      <section id="section-invoices" class="dashboard-section">
+        <h2>Invoices & Billing</h2>
+        <p class="text-muted">Generate digital GST invoices instantly from approved contracts.</p>
+
+        <div class="fulfillment-grid">
+          <!-- Invoices list -->
+          <div class="card selector-card no-print">
+            <div class="card-header">
+              <h3>Invoice Registry</h3>
+            </div>
+            <div class="card-body">
+              <ul class="po-issued-list" id="invoice-registry-list">
+                <!-- Loaded dynamically -->
+                <li class="empty-list">No invoices available in the database.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Invoice Document View -->
+          <div class="card doc-viewer-card shadow-accent" id="invoice-document-container">
+            <div id="invoice-empty" class="form-empty-state no-print">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2" /></svg>
+              <p>Select an Invoice from the left panel to render billing details.</p>
+            </div>
+
+            <!-- PDF Layout printable invoice container -->
+            <div id="invoice-document-layout" class="hidden">
+              <div class="document-control-row no-print">
+                <div class="email-toggle-wrapper">
+                  <label class="switch-container">
+                    <input type="checkbox" id="invoice-email-send-toggle" onchange="toggleSimulateInvoiceEmail()">
+                    <span class="slider-switch"></span>
+                  </label>
+                  <span>Simulate Send Invoice via Email</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                  🖨 Print / Download PDF
+                </button>
+              </div>
+
+              <!-- Printable Billing Sheet -->
+              <div class="billing-sheet">
+                <!-- Invoice Header -->
+                <div class="invoice-header">
+                  <div class="invoice-logo-area">
+                    <span class="invoice-brand">VendorBridge ERP</span>
+                    <span class="invoice-tagline">Automated Purchase Order Invoice</span>
+                  </div>
+                  <div class="invoice-number-area">
+                    <h2 id="invoice-id-heading">#INV-2026-001</h2>
+                    <p>Date Issued: <span id="invoice-date">2026-06-06</span></p>
+                    <p>Status: <span class="badge badge-emerald">Completed</span></p>
+                  </div>
+                </div>
+
+                <hr class="invoice-divider">
+
+                <!-- Client & Vendor details -->
+                <div class="invoice-billing-details">
+                  <div class="bill-from">
+                    <h5>ISSUED BY (Client)</h5>
+                    <p><strong>VendorBridge Logistics Org Corp</strong></p>
+                    <p>Corp Office Tech Park, Sector 4</p>
+                    <p>Bangalore, Karnataka, 560001</p>
+                    <p>GSTIN: 29CLIENT1234E1ZA</p>
+                  </div>
+                  <div class="bill-to">
+                    <h5>DELIVER FROM (Vendor)</h5>
+                    <p><strong id="invoice-vendor-name">Apex Logistics</strong></p>
+                    <p>GSTIN: <span id="invoice-vendor-gst">27AAAAA1111A1Z1</span></p>
+                    <p>Email: <span id="invoice-vendor-email">vendor@domain.com</span></p>
+                  </div>
+                </div>
+
+                <!-- Product Table -->
+                <div class="invoice-table-wrapper">
+                  <table class="invoice-table">
+                    <thead>
+                      <tr>
+                        <th>Line Description</th>
+                        <th style="width: 100px; text-align: right;">Unit Price (₹)</th>
+                        <th style="width: 60px; text-align: center;">Qty</th>
+                        <th style="width: 120px; text-align: right;">Total Cost (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invoice-items-tbody">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Invoice Totals math -->
+                <div class="invoice-totals">
+                  <div class="totals-col-spacer"></div>
+                  <div class="totals-col-values">
+                    <div class="total-row">
+                      <span>Subtotal</span>
+                      <strong id="invoice-subtotal">₹0</strong>
+                    </div>
+                    <div class="total-row">
+                      <span>GST (18% tax)</span>
+                      <strong id="invoice-tax">₹0</strong>
+                    </div>
+                    <hr class="totals-divider">
+                    <div class="total-row grand-total">
+                      <span>Grand Total</span>
+                      <strong id="invoice-grandtotal">₹0</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="invoice-footer">
+                  <p>This is a computer-generated transaction document, finalized in accordance with approval remarks: <br><em id="invoice-remarks">"Approved."</em></p>
+                  <p class="verification-seal">Verified Secure Transaction Seal | VendorBridge ERP 2026</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 9: ACTIVITY -->
+      <section id="section-activity" class="dashboard-section">
+        <h2>System Audit Feed</h2>
+        <p class="text-muted">Real-time log auditing of published RFQs, submitted quotations, manager approvals, and issued POs.</p>
+        
+        <div class="card feed-card" style="margin-top:20px;">
+          <div class="card-header">
+            <h3>Audit Log History Feed</h3>
+            <span class="badge badge-amber">Live Updates</span>
+          </div>
+          <div class="card-body">
+            <ul class="activity-timeline" id="full-activity-feed-list">
+              <!-- Loaded dynamically -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SIGN IN/OUT AUTH DIALOG (OVERLAY IF NOT LOGGED IN) -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>VendorBridge</h2>
+        <p>Procurement & Vendor Management ERP</p>
+      </div>
+      
+      <!-- Auth Tabs -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="btn-tab-login" onclick="switchAuthTab('login')">Access Login</button>
+        <button type="button" class="auth-tab-btn" id="btn-tab-register" onclick="switchAuthTab('register')">New Registration</button>
+      </div>
+
+      <!-- Auth Error Box -->
+      <div class="error-box hidden" id="auth-error-box">
+        Invalid credentials.
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="auth-login-form" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="auth-role">Simulate Login Role</label>
+          <select id="auth-role" onchange="handleLoginRoleChange(this.value)">
+            <option value="Procurement Officer" selected>Procurement Officer</option>
+            <option value="Admin">Admin</option>
+            <option value="Vendor">Vendor</option>
+            <option value="Manager / Approver">Manager / Approver</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="auth-email">ERP Email Address</label>
+          <input type="email" id="auth-email" value="officer@vendorbridge.com" required>
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" value="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Access ERP Terminal</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="auth-register-form" class="hidden" onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label for="reg-name">Full Legal Name <span class="text-danger">*</span></label>
+          <input type="text" id="reg-name" placeholder="e.g. John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Official Email Address <span class="text-danger">*</span></label>
+          <input type="email" id="reg-email" placeholder="john.doe@company.com" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password <span class="text-danger">*</span></label>
+          <input type="password" id="reg-password" placeholder="Min 6 characters" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-role">ERP Assignment Role <span class="text-danger">*</span></label>
+            <select id="reg-role" onchange="handleRegisterRoleChange(this.value)" required>
+              <option value="Procurement Officer" selected>Procurement Officer</option>
+              <option value="Admin">Admin</option>
+              <option value="Vendor">Vendor</option>
+              <option value="Manager / Approver">Manager / Approver</option>
+            </select>
+          </div>
+          <!-- Conditional Vendor Select Group -->
+          <div class="form-group hidden" id="reg-vendor-group">
+            <label for="reg-vendor-id">Associated Vendor Profile <span class="text-danger">*</span></label>
+            <select id="reg-vendor-id">
+              <!-- Dynamically Loaded -->
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Publish Register Request</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
